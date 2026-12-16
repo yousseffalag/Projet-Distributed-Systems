@@ -34,3 +34,12 @@ build/
 ### Logs & Dumps ###
 *.log
 hs_err_pid*
+
+### Local configuration and H2 data ###
+.env
+*.mv.db
+*.trace.db
+**/data/
+
+# Original Telegram screenshot contains a linking code
+/docs/captures/telegram.png

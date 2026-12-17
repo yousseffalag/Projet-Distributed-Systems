@@ -3,9 +3,25 @@ spring:
     gateway:
       server:
         webflux:
+          discovery:
+            locator:
+              enabled: true
           globalcors:
             cors-configurations:
               '[/**]':
                 allowed-origins: "*"
                 allowed-methods: "*"
                 allowed-headers: "*"
+          routes:
+            - id: credit-service-api
+              uri: lb://credit-service
+              predicates:
+                - Path=/api/credit-requests/**,/api/advisor/credit-requests/**,/api/telegram/link-token
+            - id: notification-service-api
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/notifications/**
+            - id: audit-service-api
+              uri: lb://audit-service
+              predicates:
+                - Path=/api/advisor/audit/**

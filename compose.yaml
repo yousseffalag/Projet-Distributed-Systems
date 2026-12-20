@@ -1,0 +1,255 @@
+x-backend-build: &backend-build
+  context: .
+  dockerfile: Dockerfile
+
+x-backend-defaults: &backend-defaults
+  restart: unless-stopped
+  init: true
+
+services:
+  kafka:
+    image: apache/kafka:4.1.1
+    hostname: kafka
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: INTERNAL://:29092,EXTERNAL://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 15s
+      retries: 15
+      start_period: 30s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3.3
+    command: ["start-dev", "--import-realm"]
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-change-me-for-local-development}
+    volumes:
+      - keycloak-data:/opt/keycloak/data
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+
+  discovery-service:
+    <<: *backend-defaults
+    image: ebank/discovery-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: discovery-service
+    ports:
+      - "8761:8761"
+
+  customer-service:
+    <<: *backend-defaults
+    image: ebank/customer-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: customer-service
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: customer-service
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8056/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 45s
+    ports:
+      - "8056:8056"
+
+  ebank-service:
+    <<: *backend-defaults
+    image: ebank/ebank-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: ebank-service
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: ebank-service
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8057/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 45s
+    ports:
+      - "8057:8057"
+
+  credit-service:
+    <<: *backend-defaults
+    image: ebank/credit-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: credit-service
+    depends_on:
+      kafka:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      discovery-service:
+        condition: service_started
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: credit-service
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/ebank
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+      CREDIT_MCP_SHARED_SECRET: ${CREDIT_MCP_SHARED_SECRET:-local-dev-change-me}
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8059/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    volumes:
+      - credit-data:/app/data
+    ports:
+      - "8059:8059"
+
+  notification-service:
+    <<: *backend-defaults
+    image: ebank/notification-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: notification-service
+    depends_on:
+      kafka:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      discovery-service:
+        condition: service_started
+      credit-service:
+        condition: service_started
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: notification-service
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/ebank
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    volumes:
+      - notification-data:/app/data
+    ports:
+      - "8060:8060"
+
+  audit-service:
+    <<: *backend-defaults
+    image: ebank/audit-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: audit-service
+    depends_on:
+      kafka:
+        condition: service_healthy
+      keycloak:
+        condition: service_started
+      discovery-service:
+        condition: service_started
+      credit-service:
+        condition: service_started
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: audit-service
+      KEYCLOAK_ISSUER_URI: http://localhost:8080/realms/ebank
+      SPRING_SECURITY_OAUTH2_RESOURCESERVER_JWT_JWK_SET_URI: http://keycloak:8080/realms/ebank/protocol/openid-connect/certs
+      KAFKA_BOOTSTRAP_SERVERS: kafka:29092
+    volumes:
+      - audit-data:/app/data
+    ports:
+      - "8061:8061"
+
+  gateway-service:
+    <<: *backend-defaults
+    image: ebank/gateway-service:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: gateway-service
+    depends_on:
+      - discovery-service
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: gateway-service
+    ports:
+      - "9999:9999"
+
+  frontend:
+    image: ebank/frontend:local
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    init: true
+    depends_on:
+      - keycloak
+      - gateway-service
+    ports:
+      - "4200:4200"
+
+  ebank-bot:
+    <<: *backend-defaults
+    image: ebank/ebank-bot:local
+    build:
+      <<: *backend-build
+      args:
+        SERVICE: ebank-bot
+    depends_on:
+      customer-service:
+        condition: service_healthy
+      ebank-service:
+        condition: service_healthy
+      credit-service:
+        condition: service_healthy
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka/
+      EUREKA_INSTANCE_HOSTNAME: ebank-bot
+      CUSTOMER_MCP_URL: http://customer-service:8056
+      EBANK_MCP_URL: http://ebank-service:8057
+      CREDIT_MCP_URL: http://credit-service:8059
+      CREDIT_MCP_SHARED_SECRET: ${CREDIT_MCP_SHARED_SECRET:-local-dev-change-me}
+      GROQ_API_KEY: ${GROQ_API_KEY:-demo_key}
+      GROQ_MODEL: ${GROQ_MODEL:-qwen/qwen3.8-27b}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-EbankFalagBot}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_ENABLED: ${TELEGRAM_BOT_ENABLED:-false}
+    ports:
+      - "8058:8058"
+
+volumes:
+  kafka-data:
+  keycloak-data:
+  credit-data:
+  notification-data:
+  audit-data:

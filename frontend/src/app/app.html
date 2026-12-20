@@ -1,0 +1,40 @@
+<aside class="sidebar">
+  <a class="brand" routerLink="/">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="11" fill="#6045ef" />
+      <path
+        fill="white"
+        d="M8 11 18 6l10 5-10 5zM8 15l10 5 10-5v5l-10 5-10-5zM8 24l10 5 10-5-10 8z"
+      /></svg
+    ><strong>E-Bank</strong>
+  </a>
+  <nav class="main-nav" aria-label="Navigation principale">
+    @for (space of spaces; track space.role) {
+      @if (auth.hasRole(space.role)) {
+        <small>{{ space.label }}</small>
+        @for (link of space.links; track link.id) {
+          <a
+            [routerLink]="space.path"
+            [fragment]="link.id"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="match"
+            ariaCurrentWhenActive="page"
+          >
+            <ui-icon [name]="link.icon" /><span>{{ link.title }}</span>
+          </a>
+        }
+      }
+    }
+  </nav>
+  <div class="profile">
+    <b>{{ auth.initials }}</b>
+    <div>
+      <strong>{{ auth.username }}</strong
+      ><small>{{ auth.isAdvisor() ? 'Conseiller' : 'Client' }}</small>
+    </div>
+    <button aria-label="Se déconnecter" title="Se déconnecter" (click)="auth.logout()">
+      <ui-icon name="logout" />
+    </button>
+  </div>
+</aside>
+<main><router-outlet /></main>

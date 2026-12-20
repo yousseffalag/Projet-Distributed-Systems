@@ -1,0 +1,218 @@
+@if (overview()) {
+  <section class="snapshot">
+    <article class="hero">
+      <div class="hero-label">
+        <ui-icon name="wallet" /> Montant total demandé
+        <button
+          (click)="hidden.set(!hidden())"
+          [attr.aria-label]="hidden() ? 'Afficher le montant' : 'Masquer le montant'"
+        >
+          <ui-icon [name]="hidden() ? 'hidden' : 'eye'" />
+        </button>
+      </div>
+      <strong>{{
+        hidden()
+          ? '••••••'
+          : loading() && !count()
+            ? '—'
+            : (total() | currency: 'EUR' : 'symbol' : '1.2-2')
+      }}</strong>
+      <div class="hero-foot">
+        <div>
+          <span>{{ advisor() ? 'Délai moyen' : 'Demandes' }}</span
+          ><b>{{ advisor() ? delay() : count() }}</b>
+        </div>
+        <div>
+          <span>En attente</span><b>{{ counts().pending }}</b>
+        </div>
+      </div>
+    </article>
+    <article class="panel distribution">
+      <h2>Répartition par statut</h2>
+      <div class="breakdown">
+        <div class="chart" [style.background]="chart()">
+          <div>
+            <b>{{ count() }}</b
+            >Total
+          </div>
+        </div>
+        <div class="legend">
+          @for (s of sections(); track s.key) {
+            <button
+              [attr.aria-pressed]="filter() === s.key"
+              (click)="filter.set(filter() === s.key ? '' : s.key)"
+            >
+              <i [style.background]="s.color"></i>{{ s.label }}<b>{{ s.value }}</b>
+            </button>
+          }
+        </div>
+      </div>
+    </article>
+  </section>
+}
+<section class="panel records">
+  <div class="tools">
+    <h2>
+      {{ advisor() ? 'Dossiers clients' : 'Mes demandes' }} <small>{{ results().length }}</small>
+    </h2>
+    <label class="search"
+      ><ui-icon name="search" /><input
+        aria-label="Recherche"
+        type="search"
+        placeholder="Rechercher…"
+        [value]="query()"
+        (input)="query.set($any($event.target).value)"
+    /></label>
+    @if (!pendingOnly()) {
+      <select
+        aria-label="Statut"
+        [value]="filter()"
+        (change)="filter.set($any($event.target).value)"
+      >
+        <option value="">Tous les statuts</option>
+        @for (s of sections(); track s.key) {
+          <option [value]="s.key">{{ s.label }}</option>
+        }
+      </select>
+    }
+    <select aria-label="Trier par" [value]="sort()" (change)="sort.set($any($event.target).value)">
+      <option value="recent">Plus récentes</option>
+      <option value="old">Plus anciennes</option>
+      <option value="amount">Montant décroissant</option>
+    </select>
+  </div>
+  @if (rows().length) {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Montant</th>
+            <th>Durée</th>
+            <th>Canal</th>
+            <th>Date de dépôt</th>
+            <th>Statut</th>
+            <th aria-label="Actions"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of rows(); track r.reference) {
+            <tr>
+              <td>
+                <button class="ref" (click)="detail.set(r)" [title]="r.reference">
+                  <ui-icon name="file" /><span>{{ r.reference }}</span>
+                </button>
+                @if (advisor()) {
+                  <small [title]="r.clientSubject">{{ r.clientSubject }}</small>
+                }
+              </td>
+              <td>
+                <b>{{ r.amount | currency: 'EUR' : 'symbol' : '1.2-2' }}</b>
+              </td>
+              <td>{{ r.durationMonths }} mois</td>
+              <td>
+                <span class="channel"
+                  ><ui-icon [name]="r.channel === 'TELEGRAM' ? 'plane' : 'grid'" />{{
+                    r.channel === 'TELEGRAM' ? 'Telegram' : 'E-Bank'
+                  }}</span
+                >
+              </td>
+              <td>{{ r.createdAt | date: 'dd MMM yyyy' }}</td>
+              <td>
+                <span [class]="'badge ' + r.status"><i></i>{{ labels[r.status] }}</span>
+              </td>
+              <td>
+                <div class="actions">
+                  @if (advisor()) {
+                    @if (r.status === 'PENDING') {
+                      <button
+                        class="ACCEPTED"
+                        aria-label="Accepter"
+                        title="Accepter"
+                        (click)="accept.emit(r)"
+                      >
+                        <ui-icon name="tick" />
+                      </button>
+                      <button
+                        class="REJECTED"
+                        aria-label="Refuser"
+                        title="Refuser"
+                        (click)="reject.emit(r)"
+                      >
+                        <ui-icon name="close" />
+                      </button>
+                    }
+                    <button aria-label="Historique" title="Historique" (click)="audit.emit(r)">
+                      <ui-icon name="history" />
+                    </button>
+                  } @else {
+                    <button aria-label="Voir le détail" (click)="detail.set(r)">
+                      <ui-icon name="next" />
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    @if (results().length > 6) {
+      <footer>
+        <button [disabled]="!page()" (click)="page.set(page() - 1)">Précédent</button>
+        {{ page() * 6 + 1 }} – {{ page() * 6 + rows().length }} sur {{ results().length }}
+        <button [disabled]="(page() + 1) * 6 >= results().length" (click)="page.set(page() + 1)">
+          Suivant
+        </button>
+      </footer>
+    }
+  } @else {
+    <div class="empty-state">
+      <ui-icon name="file" />
+      @if (loading()) {
+        Chargement…
+      } @else if (query() || filter()) {
+        Aucun résultat<button class="button" (click)="reset()">Effacer les filtres</button>
+      } @else {
+        Aucune demande pour le moment
+      }
+    </div>
+  }
+</section>
+@if (detail(); as r) {
+  <dialog popup aria-label="Détail de la demande" (cancel)="detail.set(null)">
+    <button class="dialog-close" aria-label="Fermer" (click)="detail.set(null)">×</button>
+    <p class="eyebrow">Détail de la demande</p>
+    <h2>{{ r.reference }}</h2>
+    <p>
+      <span [class]="'badge ' + r.status">{{ labels[r.status] }}</span>
+    </p>
+    @if (advisor()) {
+      <p>Client · {{ r.clientSubject }}</p>
+    }
+    <dl>
+      <div>
+        <dt>Montant</dt>
+        <dd>{{ r.amount | currency: 'EUR' }}</dd>
+      </div>
+      <div>
+        <dt>Durée</dt>
+        <dd>{{ r.durationMonths }} mois</dd>
+      </div>
+      <div>
+        <dt>Dépôt</dt>
+        <dd>{{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+      </div>
+      @if (r.decidedAt) {
+        <div>
+          <dt>Décision</dt>
+          <dd>{{ r.decidedAt | date: 'dd/MM/yyyy HH:mm' }}</dd>
+        </div>
+      }
+    </dl>
+    @if (r.decisionReason) {
+      <h3>Motif</h3>
+      <p>{{ r.decisionReason }}</p>
+    }
+  </dialog>
+}

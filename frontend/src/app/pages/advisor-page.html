@@ -1,0 +1,218 @@
+<section class="page">
+  <div class="top">
+    <span>Espace conseiller</span><ui-icon name="next" /> Crédits
+    <time><ui-icon name="calendar" />{{ today | date: 'EEEE d MMMM yyyy' }}</time>
+    <button
+      class="icon-btn"
+      title="Actualiser"
+      aria-label="Actualiser"
+      [disabled]="loading()"
+      (click)="refresh()"
+    >
+      <ui-icon name="refresh" />
+    </button>
+  </div>
+  <header class="page-heading">
+    <div>
+      <h1>
+        {{
+          section() === 'attente'
+            ? 'À traiter'
+            : section() === 'demandes'
+              ? 'Dossiers clients'
+              : 'Tableau de bord'
+        }}
+      </h1>
+      <p>Suivi des demandes de crédit et des décisions</p>
+    </div>
+  </header>
+  @if (error()) {
+    <div class="notice notice-error" role="alert">{{ error() }}</div>
+  }
+  @if (notice()) {
+    <div class="notice notice-success" role="status">
+      <span>✓</span>{{ notice() }}
+      <button type="button" class="notice-close" aria-label="Fermer" (click)="notice.set('')">
+        ×
+      </button>
+    </div>
+  }
+
+  <section class="panel filter-panel">
+    <form [formGroup]="filters" (ngSubmit)="refresh()">
+      <div class="filter-title">
+        <span class="filter-icon" aria-hidden="true"><ui-icon name="calendar" /></span>
+        <div>
+          <strong>Filtrer la période</strong>
+          <small>Les indicateurs suivent la date de dépôt.</small>
+        </div>
+      </div>
+      <div class="filter-fields">
+        <label>
+          <span>Du</span>
+          <input type="date" formControlName="from" />
+        </label>
+        <label>
+          <span>Au</span>
+          <input type="date" formControlName="to" />
+        </label>
+
+        <div class="filter-actions">
+          <button
+            class="button button-quiet"
+            type="button"
+            [disabled]="loading()"
+            (click)="clearFilters()"
+          >
+            Effacer
+          </button>
+          <button class="button button-primary" type="submit" [disabled]="loading()">
+            Appliquer
+          </button>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <credit-dashboard
+    [requests]="requests()"
+    [loading]="loading()"
+    [overview]="!section()"
+    [advisor]="true"
+    [stats]="dashboard()"
+    [pendingOnly]="section() === 'attente'"
+    [delay]="
+      dashboard() && dashboard()!.accepted + dashboard()!.rejected
+        ? formatDuration(dashboard()!.averageDecisionTimeSeconds)
+        : '—'
+    "
+    (accept)="openDecision($event, 'ACCEPTED')"
+    (reject)="openDecision($event, 'REJECTED')"
+    (audit)="showAudit($event)"
+  />
+</section>
+@if (selectedRequest(); as request) {
+  <dialog
+    popup
+    (cancel)="$event.preventDefault(); closeDecision()"
+    class="decision-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="decision-title"
+  >
+    <button
+      class="dialog-close"
+      type="button"
+      aria-label="Fermer"
+      [disabled]="submittingDecision()"
+      (click)="closeDecision()"
+    >
+      ×
+    </button>
+    <p class="eyebrow">DÉCISION CONSEILLER</p>
+    <h2 id="decision-title">
+      {{ decisionForm.controls.decision.value === 'ACCEPTED' ? 'Accepter' : 'Refuser' }} la demande
+    </h2>
+    <p class="dialog-copy">
+      Référence <span class="reference">{{ request.reference }}</span> ·
+      {{ request.amount | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr-FR' }} sur
+      {{ request.durationMonths }} mois
+    </p>
+    <form [formGroup]="decisionForm" (ngSubmit)="submitDecision()">
+      <fieldset>
+        <legend>Votre décision</legend>
+        <label class="radio-option">
+          <input type="radio" formControlName="decision" value="ACCEPTED" />
+          <span class="radio-content"
+            ><strong>Accepter</strong><small>La demande est favorable.</small></span
+          >
+        </label>
+        <label class="radio-option">
+          <input type="radio" formControlName="decision" value="REJECTED" />
+          <span class="radio-content"
+            ><strong>Refuser</strong><small>La demande est défavorable.</small></span
+          >
+        </label>
+      </fieldset>
+      <label class="reason-label" for="decision-reason">Motif obligatoire</label>
+      <textarea
+        id="decision-reason"
+        rows="4"
+        maxlength="1000"
+        formControlName="reason"
+        placeholder="Expliquez votre décision au client…"
+      ></textarea>
+      <div class="character-count">{{ decisionForm.controls.reason.value.length }}/1000</div>
+      @if (decisionError()) {
+        <p class="field-error" role="alert">{{ decisionError() }}</p>
+      }
+      <div class="dialog-actions">
+        <button
+          class="button button-quiet"
+          type="button"
+          [disabled]="submittingDecision()"
+          (click)="closeDecision()"
+        >
+          Annuler
+        </button>
+        <button class="button button-primary" type="submit" [disabled]="submittingDecision()">
+          {{ submittingDecision() ? 'Enregistrement…' : 'Confirmer la décision' }}
+        </button>
+      </div>
+    </form>
+  </dialog>
+}
+
+@if (auditReference(); as reference) {
+  <dialog
+    popup
+    (cancel)="$event.preventDefault(); closeAudit()"
+    class="audit-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="audit-title"
+  >
+    <button class="dialog-close" type="button" aria-label="Fermer" (click)="closeAudit()">×</button>
+    <p class="eyebrow">JOURNAL D’AUDIT</p>
+    <h2 id="audit-title">
+      Historique de <span class="reference">{{ reference }}</span>
+    </h2>
+    @if (auditError()) {
+      <div class="notice notice-error" role="alert">{{ auditError() }}</div>
+    } @else if (auditLoading()) {
+      <div class="empty-state">Chargement de l’historique…</div>
+    } @else if (auditEntries().length === 0) {
+      <div class="empty-state">Aucun événement d’audit pour cette référence.</div>
+    } @else {
+      <div class="audit-timeline">
+        @for (entry of auditEntries(); track entry.eventId) {
+          <article class="audit-event">
+            <span class="timeline-dot"></span>
+            <div>
+              <div class="audit-event-heading">
+                <strong>{{
+                  entry.eventType === 'CREDIT_REQUEST_CREATED'
+                    ? 'Demande déposée'
+                    : 'Décision enregistrée'
+                }}</strong>
+                <time>{{ entry.occurredAt | date: 'dd/MM/yyyy HH:mm:ss' }}</time>
+              </div>
+              <p>
+                {{ entry.status === 'PENDING' ? 'En attente' : statusLabel(entry.status) }} ·
+                {{ entry.channel === 'TELEGRAM' ? 'Telegram' : 'E-Bank' }} ·
+                {{ entry.amount | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr-FR' }} /
+                {{ entry.durationMonths }} mois
+              </p>
+              @if (entry.decisionReason) {
+                <small>Motif : {{ entry.decisionReason }}</small>
+              }
+              <small class="audit-actor"
+                >Acteur : {{ entry.actorSubject || entry.clientSubject }}</small
+              >
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </dialog>
+}

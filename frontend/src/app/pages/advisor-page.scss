@@ -1,0 +1,76 @@
+.filter-panel {
+  margin-bottom: 20px;
+  padding: 16px 20px;
+}
+form,
+.filter-fields,
+.filter-actions,
+.filter-title,
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.filter-title small,
+.radio-option small,
+.audit-actor {
+  display: block;
+}
+.filter-icon {
+  color: var(--primary);
+}
+.filter-fields {
+  margin-left: auto;
+}
+.filter-fields span {
+  margin-right: 7px;
+}
+.filter-actions .button {
+  min-height: 42px;
+}
+dialog form {
+  display: block;
+}
+fieldset {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 16px 0;
+}
+.radio-option {
+  padding: 7px;
+  cursor: pointer;
+}
+input {
+  accent-color: var(--primary);
+}
+.character-count {
+  text-align: right;
+  color: var(--muted);
+  font-size: 12px;
+}
+.audit-event {
+  border-left: 3px solid var(--primary);
+  padding-left: 16px;
+  margin: 22px 0;
+}
+.audit-event-heading {
+  display: grid;
+}
+.audit-event p {
+  margin: 6px 0;
+}
+@media (max-width: 700px) {
+  .filter-fields,
+  .filter-fields label {
+    width: 100%;
+  }
+  .filter-fields label {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    align-items: center;
+  }
+  .filter-title {
+    display: none;
+  }
+}

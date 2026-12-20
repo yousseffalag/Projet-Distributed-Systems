@@ -1,0 +1,95 @@
+.request-panel,
+.telegram-panel {
+  max-width: 620px;
+  margin: auto;
+}
+.panel-copy {
+  margin: 10px 0 24px;
+}
+.heading-icon,
+.telegram-mark {
+  font-size: 26px;
+  color: var(--primary);
+}
+label {
+  margin: 16px 0 7px;
+}
+.input-with-suffix {
+  position: relative;
+}
+.input-with-suffix input {
+  width: 100%;
+  padding: 14px 65px 14px 15px;
+}
+.input-with-suffix span {
+  position: absolute;
+  right: 16px;
+  top: 14px;
+  color: var(--muted);
+}
+.estimate,
+.link-code {
+  margin: 22px 0;
+  padding: 18px;
+  background: var(--soft);
+  border-radius: 12px;
+  color: #433597;
+}
+.estimate b {
+  float: right;
+}
+.estimate small {
+  display: block;
+  clear: both;
+  padding-top: 6px;
+}
+.button-full {
+  width: 100%;
+}
+.steps {
+  list-style: none;
+  padding: 0;
+}
+.steps li,
+.notification-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.steps span,
+.notification-icon,
+.count-pill {
+  background: var(--soft);
+  border-radius: 15px;
+  color: var(--primary);
+  padding: 4px 10px;
+}
+.count-pill {
+  font-size: 13px;
+}
+.link-code {
+  display: grid;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.link-code strong {
+  font-size: 24px;
+}
+.notification-item {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  overflow-wrap: anywhere;
+}
+.notification-item time {
+  margin-left: auto;
+  color: var(--muted);
+}
+.empty-inline {
+  margin-top: 20px;
+}
+.rejected {
+  background: #ffe6ec;
+  color: #be3151;
+}

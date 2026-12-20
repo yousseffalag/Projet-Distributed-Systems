@@ -1,0 +1,259 @@
+<section class="page">
+  <div class="top">
+    <span>Mon espace</span><ui-icon name="next" /> Crédits
+    <time><ui-icon name="calendar" />{{ today | date: 'EEEE d MMMM yyyy' }}</time>
+    <button
+      class="icon-btn"
+      title="Actualiser"
+      aria-label="Actualiser"
+      [disabled]="loading()"
+      (click)="refresh()"
+    >
+      <ui-icon name="refresh" />
+    </button>
+    <a routerLink="/client" fragment="notifications" class="icon-btn" aria-label="Notifications"
+      ><ui-icon name="bell"
+    /></a>
+  </div>
+  <header class="page-heading">
+    <div>
+      <h1>
+        {{
+          section() === 'nouvelle'
+            ? 'Nouvelle demande'
+            : section() === 'notifications'
+              ? 'Notifications'
+              : section() === 'telegram'
+                ? 'Telegram'
+                : section() === 'demandes'
+                  ? 'Mes demandes'
+                  : 'Tableau de bord'
+        }}
+      </h1>
+      @if (!section()) {
+        <p>Bonjour, {{ auth.username }} ! Voici un aperçu de vos crédits.</p>
+      }
+    </div>
+    @if (section() !== 'nouvelle') {
+      <a class="button button-primary" routerLink="/client" fragment="nouvelle"
+        ><ui-icon name="add" />Nouvelle demande</a
+      >
+    }
+  </header>
+  @if (error()) {
+    <div class="notice notice-error" role="alert">{{ error() }}</div>
+  }
+
+  @if (lastCreated(); as created) {
+    <div class="notice notice-success" role="status">
+      <span class="success-icon">✓</span>
+      <span
+        >Votre demande est enregistrée. Référence : <strong>{{ created.reference }}</strong></span
+      >
+      <button
+        type="button"
+        class="notice-close"
+        aria-label="Fermer"
+        (click)="lastCreated.set(null)"
+      >
+        ×
+      </button>
+    </div>
+  }
+
+  @switch (section()) {
+    @case ('nouvelle') {
+      <section class="panel request-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">NOUVELLE DEMANDE</p>
+            <h2>Simulez votre projet</h2>
+          </div>
+          <span class="heading-icon" aria-hidden="true">＋</span>
+        </div>
+        <p class="panel-copy">
+          Renseignez le montant et la durée souhaités. Vous pourrez vérifier les informations avant
+          l’envoi.
+        </p>
+
+        <form [formGroup]="requestForm" (ngSubmit)="reviewRequest()" novalidate>
+          <label for="amount">Montant souhaité <span class="required">*</span></label>
+          <div class="input-with-suffix">
+            <input
+              id="amount"
+              type="number"
+              min="0.01"
+              step="0.01"
+              formControlName="amount"
+              placeholder="Ex. 12 500"
+            />
+            <span>EUR</span>
+          </div>
+          @if (requestForm.controls.amount.touched && requestForm.controls.amount.invalid) {
+            <small class="field-error"
+              >Saisissez un montant positif valide, avec deux décimales maximum.</small
+            >
+          }
+
+          <label for="duration">Durée souhaitée <span class="required">*</span></label>
+          <div class="input-with-suffix">
+            <input
+              id="duration"
+              type="number"
+              min="1"
+              step="1"
+              formControlName="durationMonths"
+              placeholder="Ex. 36"
+            />
+            <span>mois</span>
+          </div>
+          @if (
+            requestForm.controls.durationMonths.touched &&
+            requestForm.controls.durationMonths.invalid
+          ) {
+            <small class="field-error"
+              >La durée doit être un nombre entier d’au moins un mois.</small
+            >
+          }
+
+          <div class="estimate">
+            Capital par mois <b>{{ monthly ? (monthly | currency: 'EUR') : '—' }}</b><small
+              >Estimation hors intérêts, assurance et frais.</small
+            >
+          </div>
+          <button class="button button-primary button-full" type="submit">
+            Vérifier ma demande <span>→</span>
+          </button>
+        </form>
+      </section>
+    }
+    @case ('telegram') {
+      <aside class="panel telegram-panel">
+        <div class="telegram-mark" aria-hidden="true">➤</div>
+        <p class="eyebrow">AUSSI DISPONIBLE SUR TELEGRAM</p>
+        <h2>Continuez depuis votre messagerie</h2>
+        <p class="panel-copy">
+          Associez votre compte E-Bank à Telegram. Le bot vous guidera, récapitulera la demande et
+          attendra votre confirmation.
+        </p>
+        <ol class="steps">
+          <li><span>1</span> Générez un code sécurisé ici.</li>
+          <li><span>2</span> Envoyez <code>/link VOTRE_CODE</code> au bot.</li>
+          <li><span>3</span> Utilisez <code>/credit</code> pour commencer.</li>
+        </ol>
+        <button
+          class="button button-outline button-full"
+          type="button"
+          [disabled]="linkingTelegram()"
+          (click)="generateTelegramLink()"
+        >
+          {{ linkingTelegram() ? 'Génération…' : 'Associer mon compte' }}
+        </button>
+        @if (linkError()) {
+          <p class="field-error" role="alert">{{ linkError() }}</p>
+        }
+        @if (telegramLink(); as link) {
+          <div class="link-code" role="status">
+            <small>CODE À USAGE UNIQUE</small>
+            <strong>{{ link.code }}</strong>
+            <span>Valable jusqu’au {{ link.expiresAt | date: "dd/MM/yyyy 'à' HH:mm" }}</span>
+            <a [href]="telegramUrl" target="_blank" rel="noopener noreferrer">Ouvrir Telegram ↗</a>
+          </div>
+        }
+      </aside>
+    }
+    @case ('notifications') {
+      @if (notificationError()) {
+        <p role="alert">{{ notificationError() }}</p>
+      } @else {
+        <section class="panel notifications-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">INFORMATIONS</p>
+              <h2>
+                Notifications <span class="count-pill">{{ notifications().length }}</span>
+              </h2>
+            </div>
+          </div>
+          @if (notifications().length === 0) {
+            <p class="empty-inline">Vous n’avez pas encore de notification de décision.</p>
+          } @else {
+            <div class="notification-list">
+              @for (
+                notification of notifications();
+                track notification.reference + notification.createdAt
+              ) {
+                <article class="notification-item">
+                  <span
+                    class="notification-icon"
+                    [class.rejected]="notification.decision === 'REJECTED'"
+                  >
+                    {{ notification.decision === 'ACCEPTED' ? '✓' : '!' }}
+                  </span>
+                  <div>
+                    <strong>{{ notification.message }}</strong>
+                    <p>
+                      Demande <span class="reference">{{ notification.reference }}</span>
+                    </p>
+                  </div>
+                  <time>{{ notification.createdAt | date: 'dd/MM/yyyy' }}</time>
+                </article>
+              }
+            </div>
+          }
+        </section>
+      }
+    }
+    @default {
+      <credit-dashboard [requests]="requests()" [loading]="loading()" [overview]="!section()" />
+    }
+  }
+</section>
+@if (pendingRequest(); as request) {
+  <dialog
+    popup
+    (cancel)="$event.preventDefault(); cancelReview()"
+    class="confirm-dialog"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="confirm-title"
+  >
+    <button class="dialog-close" type="button" aria-label="Annuler" (click)="cancelReview()">
+      ×
+    </button>
+    <p class="eyebrow">DERNIÈRE VÉRIFICATION</p>
+    <h2 id="confirm-title">Confirmer le dépôt ?</h2>
+    <p>Votre demande sera enregistrée avec le statut <strong>En attente</strong>.</p>
+    @if (actionError()) {
+      <div class="notice notice-error" role="alert">{{ actionError() }}</div>
+    }
+    <dl class="summary">
+      <div>
+        <dt>Montant</dt>
+        <dd>{{ request.amount | currency: 'EUR' : 'symbol' : '1.2-2' : 'fr-FR' }}</dd>
+      </div>
+      <div>
+        <dt>Durée</dt>
+        <dd>{{ request.durationMonths }} mois</dd>
+      </div>
+    </dl>
+    <div class="dialog-actions">
+      <button
+        class="button button-quiet"
+        type="button"
+        [disabled]="submitting()"
+        (click)="cancelReview()"
+      >
+        Modifier
+      </button>
+      <button
+        class="button button-primary"
+        type="button"
+        [disabled]="submitting()"
+        (click)="confirmRequest()"
+      >
+        {{ submitting() ? 'Envoi…' : 'Confirmer le dépôt' }}
+      </button>
+    </div>
+  </dialog>
+}

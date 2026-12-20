@@ -1,8 +1,8 @@
 {
 	"info": {
-		"_postman_id": "ebank-ms-part1-and-part2-collection",
-		"name": "E-Bank Microservices & AI Chatbot MCP",
-		"description": "Tests des microservices Customer, EBank, Gateway et AI Chatbot via MCP - Falag Youssef",
+		"_postman_id": "ebank-ms-backend-credit-collection",
+		"name": "E-Bank Microservices, Credit and MCP",
+		"description": "Tests backend E-Bank : services existants, demandes de crédit, rôles et notifications.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
@@ -138,6 +138,139 @@
 					}
 				}
 			]
+		},
+		{
+			"name": "Credit Backend",
+			"item": [
+				{
+					"name": "Client - Create credit request",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (pm.response.code === 201) {",
+									"    pm.collectionVariables.set('creditReference', pm.response.json().reference);",
+									"}"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{clientToken}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" },
+							{ "key": "Idempotency-Key", "value": "{{$guid}}" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"amount\": 12500.50,\n  \"durationMonths\": 36\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": "{{gateway}}/api/credit-requests"
+					}
+				},
+				{
+					"name": "Client - List own requests",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{clientToken}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{gateway}}/api/credit-requests/mine"
+					}
+				},
+				{
+					"name": "Client - Create Telegram link token",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{clientToken}}", "type": "string" }]
+						},
+						"method": "POST",
+						"header": [],
+						"url": "{{gateway}}/api/telegram/link-token"
+					}
+				},
+				{
+					"name": "Advisor - List requests",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{advisorToken}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{gateway}}/api/advisor/credit-requests"
+					}
+				},
+				{
+					"name": "Advisor - Accept request",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{advisorToken}}", "type": "string" }]
+						},
+						"method": "PUT",
+						"header": [{ "key": "Content-Type", "value": "application/json" }],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"decision\": \"ACCEPTED\",\n  \"reason\": \"Dossier de démonstration accepté\"\n}",
+							"options": { "raw": { "language": "json" } }
+						},
+						"url": "{{gateway}}/api/advisor/credit-requests/{{creditReference}}/decision"
+					}
+				},
+				{
+					"name": "Advisor - Dashboard",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{advisorToken}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{gateway}}/api/advisor/credit-requests/dashboard"
+					}
+				},
+				{
+					"name": "Client - Notifications",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{clientToken}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{gateway}}/api/notifications"
+					}
+				},
+				{
+					"name": "Advisor - Audit by reference",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [{ "key": "token", "value": "{{advisorToken}}", "type": "string" }]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{gateway}}/api/advisor/audit/{{creditReference}}"
+					}
+				}
+			]
 		}
+	],
+	"variable": [
+		{ "key": "gateway", "value": "http://localhost:9999" },
+		{ "key": "clientToken", "value": "" },
+		{ "key": "advisorToken", "value": "" },
+		{ "key": "creditReference", "value": "" }
 	]
 }

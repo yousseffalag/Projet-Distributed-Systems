@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2440 1750" width="2440" height="1750" font-family="Arial, sans-serif"><rect width="100%" height="100%" fill="#101318"/>
+<text x="1220.0" y="60.260000000000005" text-anchor="middle" font-weight="700" font-size="39" fill="#F2F5FA">Diagramme de classes d’E-Bank</text>
+<text x="1220.0" y="98.46000000000001" text-anchor="middle" font-weight="400" font-size="19" fill="#B2C0D2">Classes principales du modèle Java   /   Attributs et opérations sélectionnés   /   Les échanges interservices passent par des contrats</text>
+<rect x="40" y="150" width="400" height="190" rx="12" fill="#181F29" stroke="#CA9CFF" stroke-width="2"/>
+<rect x="41" y="151" width="398" height="65" rx="12" fill="#231D32" stroke="none" stroke-width="0"/>
+<text x="240.0" y="173.1" text-anchor="middle" font-weight="700" font-size="15" fill="#CA9CFF">« service »   ebank-bot</text>
+<text x="240.0" y="202.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">TelegramCreditFlow</text>
+<text x="56" y="242.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− conversations : ConcurrentMap</text>
+<rect x="41" y="256" width="398" height="1" rx="0" fill="#CA9CFF" stroke="none" stroke-width="0"/>
+<text x="56" y="286.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ handle(chatId, text) : FlowResult</text>
+<text x="56" y="311.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ complete(chatId, idempotencyKey)</text>
+<rect x="530" y="150" width="400" height="190" rx="12" fill="#181F29" stroke="#CA9CFF" stroke-width="2"/>
+<rect x="531" y="151" width="398" height="65" rx="12" fill="#231D32" stroke="none" stroke-width="0"/>
+<text x="730.0" y="173.1" text-anchor="middle" font-weight="700" font-size="15" fill="#CA9CFF">« bot »   ebank-bot</text>
+<text x="730.0" y="202.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">TelegramBot</text>
+<text x="546" y="242.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− botUsername : String</text>
+<rect x="531" y="256" width="398" height="1" rx="0" fill="#CA9CFF" stroke="none" stroke-width="0"/>
+<text x="546" y="286.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ onUpdateReceived(update)</text>
+<text x="546" y="311.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ getBotUsername() : String</text>
+<rect x="1020" y="150" width="400" height="190" rx="12" fill="#181F29" stroke="#CA9CFF" stroke-width="2"/>
+<rect x="1021" y="151" width="398" height="65" rx="12" fill="#231D32" stroke="none" stroke-width="0"/>
+<text x="1220.0" y="173.1" text-anchor="middle" font-weight="700" font-size="15" fill="#CA9CFF">« service »   ebank-bot</text>
+<text x="1220.0" y="202.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">EbankAIAgent</text>
+<text x="1036" y="242.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− chatClient : ChatClient</text>
+<rect x="1021" y="256" width="398" height="1" rx="0" fill="#CA9CFF" stroke="none" stroke-width="0"/>
+<text x="1036" y="286.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ linkTelegramAccount(code, chatId)</text>
+<text x="1036" y="311.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ submitTelegramCredit(…) : String</text>
+<rect x="1510" y="150" width="400" height="190" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="1511" y="151" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="1710.0" y="173.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« MCP »   credit-service</text>
+<text x="1710.0" y="202.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditMcpTools</text>
+<text x="1526" y="242.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ linkTelegramAccount(…) : String</text>
+<text x="1526" y="267.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ createTelegramCreditRequest(…)</text>
+<rect x="2000" y="150" width="400" height="190" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="2001" y="151" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="2200.0" y="173.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« service »   credit-service</text>
+<text x="2200.0" y="202.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">TelegramLinkService</text>
+<text x="2016" y="242.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ createLinkToken(clientSubject)</text>
+<text x="2016" y="267.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ claim(code, telegramChatId)</text>
+<text x="2016" y="292.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ requireClientSubject(chatId) : String</text>
+<polyline points="530,245.0 440,245.0" fill="none" stroke="#CA9CFF" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(440 245.0) rotate(180.0)" d="M-13 -6L0 0L-13 6" stroke="#CA9CFF" stroke-width="2" fill="none"/>
+<polyline points="930,245.0 1020,245.0" fill="none" stroke="#CA9CFF" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1020 245.0) rotate(0.0)" d="M-13 -6L0 0L-13 6" stroke="#CA9CFF" stroke-width="2" fill="none"/>
+<polyline points="1420,245.0 1510,245.0" fill="none" stroke="#CA9CFF" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1510 245.0) rotate(0.0)" d="M-13 -6L0 0L-13 6" stroke="#CA9CFF" stroke-width="2" fill="none"/>
+<rect x="1432.5" y="209.5" width="65" height="25" fill="#101318"/>
+<text x="1465.0" y="227.78" text-anchor="middle" font-weight="700" font-size="17" fill="#CA9CFF">MCP</text>
+<polyline points="1910,245.0 2000,245.0" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(2000 245.0) rotate(0.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<rect x="40" y="458" width="400" height="280" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="41" y="459" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="240.0" y="481.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« REST »   credit-service</text>
+<text x="240.0" y="510.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditRequestController</text>
+<text x="56" y="550.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ submit(…) </text>
+<text x="56" y="575.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ mine(…) </text>
+<text x="56" y="600.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ getByReference(…) </text>
+<text x="56" y="625.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ forAdvisor(…) </text>
+<text x="56" y="650.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ decide(…) </text>
+<text x="56" y="675.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ dashboard(…) </text>
+<text x="56" y="700.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ createTelegramLinkToken(…)</text>
+<rect x="530" y="458" width="400" height="280" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="531" y="459" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="730.0" y="481.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« service »   credit-service</text>
+<text x="730.0" y="510.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditRequestService</text>
+<text x="546" y="550.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ create(…) : CreditRequest</text>
+<text x="546" y="575.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ decide(…) : CreditRequest</text>
+<text x="546" y="600.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ findMine(…) : List&lt;CreditRequest&gt;</text>
+<text x="546" y="625.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ findByReference(…) : CreditRequest</text>
+<text x="546" y="650.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ findForAdvisor(…) : List&lt;CreditRequest&gt;</text>
+<text x="546" y="675.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ dashboard(from, to) : CreditDashboard</text>
+<rect x="1020" y="458" width="400" height="482" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="1021" y="459" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="1220.0" y="481.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« entity »   credit-service</text>
+<text x="1220.0" y="510.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditRequest</text>
+<text x="1036" y="550.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− id : Long</text>
+<text x="1036" y="575.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− version : long</text>
+<text x="1036" y="600.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− reference : String {unique}</text>
+<text x="1036" y="625.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− clientSubject : String</text>
+<text x="1036" y="650.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− amount : BigDecimal</text>
+<text x="1036" y="675.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− durationMonths : int</text>
+<text x="1036" y="700.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− channel : CreditChannel</text>
+<text x="1036" y="725.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− status : CreditStatus</text>
+<text x="1036" y="750.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− decisionReason : String</text>
+<text x="1036" y="775.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− decidedBy : String</text>
+<text x="1036" y="800.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− createdAt : Instant</text>
+<text x="1036" y="825.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− decidedAt : Instant</text>
+<text x="1036" y="850.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− idempotencyKey : String</text>
+<rect x="1021" y="864" width="398" height="1" rx="0" fill="#FF9845" stroke="none" stroke-width="0"/>
+<text x="1036" y="894.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ decide(decision, reason, decidedBy,</text>
+<text x="1036" y="919.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">   decidedAt) : void</text>
+<rect x="1510" y="458" width="400" height="200" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="1511" y="459" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="1710.0" y="481.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« entity »   credit-service</text>
+<text x="1710.0" y="510.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">TelegramLinkToken</text>
+<text x="1526" y="550.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− tokenHash : String</text>
+<text x="1526" y="575.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− clientSubject : String</text>
+<text x="1526" y="600.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− expiresAt : Instant</text>
+<rect x="2000" y="458" width="400" height="200" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="2001" y="459" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="2200.0" y="481.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« entity »   credit-service</text>
+<text x="2200.0" y="510.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">TelegramAccountLink</text>
+<text x="2016" y="550.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− id : Long</text>
+<text x="2016" y="575.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− telegramChatId : long {unique}</text>
+<text x="2016" y="600.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− clientSubject : String {unique}</text>
+<text x="2016" y="625.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− linkedAt : Instant</text>
+<polyline points="440,598.0 530,598.0" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(530 598.0) rotate(0.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<polyline points="930,598.0 1020,598.0" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1020 598.0) rotate(0.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<polyline points="240.0,458 240,372 2320,372 2320.0,340" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(2320.0 340) rotate(-90.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<polyline points="1606.0,340 1606,414 730,414 730.0,458" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(730.0 458) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<polyline points="2080.0,340 2080,414 1790,414 1790.0,458" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1790.0 458) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<polyline points="2200.0,340 2200.0,458" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(2200.0 458) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<rect x="455.0" y="359.5" width="190" height="25" fill="#101318"/>
+<text x="550.0" y="377.78" text-anchor="middle" font-weight="700" font-size="17" fill="#FF9845">Code de liaison</text>
+<rect x="980.0" y="401.5" width="260" height="25" fill="#101318"/>
+<text x="1110.0" y="419.78" text-anchor="middle" font-weight="700" font-size="17" fill="#FF9845">Dépôt après confirmation</text>
+<rect x="1510" y="752" width="400" height="114" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="1511" y="753" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="1710.0" y="775.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« enumeration »</text>
+<text x="1710.0" y="804.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditStatus</text>
+<text x="1526" y="844.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">PENDING   /   ACCEPTED   /   REJECTED</text>
+<rect x="2000" y="752" width="400" height="114" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="2001" y="753" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="2200.0" y="775.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« enumeration »</text>
+<text x="2200.0" y="804.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditChannel</text>
+<text x="2016" y="844.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">ANGULAR   /   TELEGRAM</text>
+<polyline points="1420,809.0 1510,809.0" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1510 809.0) rotate(0.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<polyline points="1420,705.0 2200,705 2200.0,752" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(2200.0 752) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<rect x="40" y="831" width="400" height="205" rx="12" fill="#181F29" stroke="#FF9845" stroke-width="2"/>
+<rect x="41" y="832" width="398" height="65" rx="12" fill="#291E18" stroke="none" stroke-width="0"/>
+<text x="240.0" y="854.1" text-anchor="middle" font-weight="700" font-size="15" fill="#FF9845">« record »   credit-service</text>
+<text x="240.0" y="883.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditDashboard</text>
+<text x="56" y="923.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">pending : long</text>
+<text x="56" y="948.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">accepted : long</text>
+<text x="56" y="973.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">rejected : long</text>
+<text x="56" y="998.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">averageDecisionTimeSeconds : double</text>
+<polyline points="610.0,738 610,784 240,784 240.0,831" fill="none" stroke="#FF9845" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(240.0 831) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#FF9845" stroke-width="2" fill="none"/>
+<rect x="530" y="831" width="400" height="290" rx="12" fill="#181F29" stroke="#63BAFA" stroke-width="2"/>
+<rect x="531" y="832" width="398" height="65" rx="12" fill="#142534" stroke="none" stroke-width="0"/>
+<text x="730.0" y="854.1" text-anchor="middle" font-weight="700" font-size="15" fill="#63BAFA">« entity »   credit-service</text>
+<text x="730.0" y="883.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditEventOutbox</text>
+<text x="546" y="923.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− eventId : String</text>
+<text x="546" y="948.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− topic : String</text>
+<text x="546" y="973.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− eventKey : String</text>
+<text x="546" y="998.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− payload : String</text>
+<text x="546" y="1023.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− createdAt : Instant</text>
+<text x="546" y="1048.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− deliveredAt : Instant</text>
+<rect x="531" y="1062" width="398" height="1" rx="0" fill="#63BAFA" stroke="none" stroke-width="0"/>
+<text x="546" y="1092.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ markDelivered(deliveredAt)</text>
+<polyline points="730.0,738 730.0,831" fill="none" stroke="#63BAFA" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(730.0 831) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#63BAFA" stroke-width="2" fill="none"/>
+<rect x="1020" y="1030" width="400" height="384" rx="12" fill="#181F29" stroke="#63BAFA" stroke-width="2"/>
+<rect x="1021" y="1031" width="398" height="65" rx="12" fill="#142534" stroke="none" stroke-width="0"/>
+<text x="1220.0" y="1053.1" text-anchor="middle" font-weight="700" font-size="15" fill="#63BAFA">« record »   credit-events</text>
+<text x="1220.0" y="1082.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditEvent</text>
+<text x="1036" y="1122.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">eventId : String</text>
+<text x="1036" y="1147.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">eventType : String</text>
+<text x="1036" y="1172.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">reference : String</text>
+<text x="1036" y="1197.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">clientSubject : String</text>
+<text x="1036" y="1222.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">actorSubject : String</text>
+<text x="1036" y="1247.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">amount : BigDecimal</text>
+<text x="1036" y="1272.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">durationMonths : int</text>
+<text x="1036" y="1297.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">channel : String</text>
+<text x="1036" y="1322.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">status : String</text>
+<text x="1036" y="1347.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">decisionReason : String</text>
+<text x="1036" y="1372.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">occurredAt : Instant</text>
+<polyline points="930,1086.0 1020,1086.0" fill="none" stroke="#63BAFA" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1020 1086.0) rotate(0.0)" d="M-13 -6L0 0L-13 6" stroke="#63BAFA" stroke-width="2" fill="none"/>
+<rect x="935.0" y="1046.5" width="80" height="25" fill="#101318"/>
+<text x="975.0" y="1064.78" text-anchor="middle" font-weight="700" font-size="17" fill="#63BAFA">JSON</text>
+<polyline points="1220.0,940 1220.0,1030" fill="none" stroke="#63BAFA" stroke-width="2" stroke-linejoin="round" />
+<path transform="translate(1220.0 1030) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#63BAFA" stroke-width="2" fill="none"/>
+<text x="1177.0" y="964.78" text-anchor="middle" font-weight="700" font-size="17" fill="#63BAFA">1</text>
+<text x="1162.0" y="1016.78" text-anchor="middle" font-weight="700" font-size="17" fill="#63BAFA">1..2</text>
+<text x="1234" y="987.78" text-anchor="start" font-weight="700" font-size="17" fill="#63BAFA">par référence</text>
+<rect x="530" y="1200" width="400" height="170" rx="12" fill="#181F29" stroke="#63BAFA" stroke-width="2"/>
+<rect x="531" y="1201" width="398" height="65" rx="12" fill="#142534" stroke="none" stroke-width="0"/>
+<text x="730.0" y="1223.1" text-anchor="middle" font-weight="700" font-size="15" fill="#63BAFA">« service »   credit-service</text>
+<text x="730.0" y="1252.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditEventOutboxPublisher</text>
+<text x="546" y="1292.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− kafkaTemplate : KafkaTemplate</text>
+<rect x="531" y="1306" width="398" height="1" rx="0" fill="#63BAFA" stroke="none" stroke-width="0"/>
+<text x="546" y="1336.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ publishPendingEvents()</text>
+<polyline points="730.0,1200 730.0,1121" fill="none" stroke="#63BAFA" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(730.0 1121) rotate(-90.0)" d="M-13 -6L0 0L-13 6" stroke="#63BAFA" stroke-width="2" fill="none"/>
+<rect x="1510" y="937" width="400" height="135" rx="12" fill="#181F29" stroke="#7ADAAA" stroke-width="2"/>
+<rect x="1511" y="938" width="398" height="65" rx="12" fill="#142B26" stroke="none" stroke-width="0"/>
+<text x="1710.0" y="960.1" text-anchor="middle" font-weight="700" font-size="15" fill="#7ADAAA">« Kafka »   notification-service</text>
+<text x="1710.0" y="989.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditDecisionConsumer</text>
+<text x="1526" y="1029.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ consume(payload : String)</text>
+<rect x="2000" y="937" width="400" height="150" rx="12" fill="#181F29" stroke="#7ADAAA" stroke-width="2"/>
+<rect x="2001" y="938" width="398" height="65" rx="12" fill="#142B26" stroke="none" stroke-width="0"/>
+<text x="2200.0" y="960.1" text-anchor="middle" font-weight="700" font-size="15" fill="#7ADAAA">« service »   notification-service</text>
+<text x="2200.0" y="989.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">NotificationPersistenceService</text>
+<text x="2016" y="1029.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ recordDecision(event : CreditEvent)</text>
+<text x="2016" y="1054.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ findForClient(clientSubject)</text>
+<polyline points="1910,1004.5 2000,1004.5" fill="none" stroke="#7ADAAA" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(2000 1004.5) rotate(0.0)" d="M-13 -6L0 0L-13 6" stroke="#7ADAAA" stroke-width="2" fill="none"/>
+<rect x="2000" y="1150" width="400" height="270" rx="12" fill="#181F29" stroke="#7ADAAA" stroke-width="2"/>
+<rect x="2001" y="1151" width="398" height="65" rx="12" fill="#142B26" stroke="none" stroke-width="0"/>
+<text x="2200.0" y="1173.1" text-anchor="middle" font-weight="700" font-size="15" fill="#7ADAAA">« entity »   notification-service</text>
+<text x="2200.0" y="1202.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">ClientNotification</text>
+<text x="2016" y="1242.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− id : Long</text>
+<text x="2016" y="1267.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− eventId : String {unique}</text>
+<text x="2016" y="1292.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− reference : String</text>
+<text x="2016" y="1317.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− clientSubject : String</text>
+<text x="2016" y="1342.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− decision : String</text>
+<text x="2016" y="1367.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− message : String</text>
+<text x="2016" y="1392.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− createdAt : Instant</text>
+<polyline points="2200.0,1087 2200.0,1150" fill="none" stroke="#7ADAAA" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(2200.0 1150) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#7ADAAA" stroke-width="2" fill="none"/>
+<rect x="1510" y="1182" width="400" height="128" rx="12" fill="#181F29" stroke="#52D5CB" stroke-width="2"/>
+<rect x="1511" y="1183" width="398" height="65" rx="12" fill="#112A2E" stroke="none" stroke-width="0"/>
+<text x="1710.0" y="1205.1" text-anchor="middle" font-weight="700" font-size="15" fill="#52D5CB">« Kafka »   audit-service</text>
+<text x="1710.0" y="1234.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditAuditConsumer</text>
+<text x="1526" y="1274.78" text-anchor="start" font-weight="400" font-size="17" fill="#F2F5FA">+ consume(payload : String)</text>
+<rect x="1510" y="1376" width="400" height="270" rx="12" fill="#181F29" stroke="#52D5CB" stroke-width="2"/>
+<rect x="1511" y="1377" width="398" height="65" rx="12" fill="#112A2E" stroke="none" stroke-width="0"/>
+<text x="1710.0" y="1399.1" text-anchor="middle" font-weight="700" font-size="15" fill="#52D5CB">« entity »   audit-service</text>
+<text x="1710.0" y="1428.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">CreditAuditEntry</text>
+<text x="1526" y="1468.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− eventId : String {unique}</text>
+<text x="1526" y="1493.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− reference : String</text>
+<text x="1526" y="1518.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− eventType : String</text>
+<text x="1526" y="1543.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− actorSubject : String</text>
+<text x="1526" y="1568.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− status : String</text>
+<text x="1526" y="1593.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− decisionReason : String</text>
+<text x="1526" y="1618.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− occurredAt : Instant</text>
+<polyline points="1710.0,1310 1710.0,1376" fill="none" stroke="#52D5CB" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1710.0 1376) rotate(90.0)" d="M-13 -6L0 0L-13 6" stroke="#52D5CB" stroke-width="2" fill="none"/>
+<polyline points="1510,1004.5 1465,1004.5 1465,1085 1420,1085.0" fill="none" stroke="#7ADAAA" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1420 1085.0) rotate(180.0)" d="M-13 -6L0 0L-13 6" stroke="#7ADAAA" stroke-width="2" fill="none"/>
+<polyline points="1510,1246.0 1420,1246.0" fill="none" stroke="#52D5CB" stroke-width="2" stroke-linejoin="round" stroke-dasharray="11 8"/>
+<path transform="translate(1420 1246.0) rotate(180.0)" d="M-13 -6L0 0L-13 6" stroke="#52D5CB" stroke-width="2" fill="none"/>
+<rect x="40" y="1450" width="400" height="196" rx="12" fill="#181F29" stroke="#9DAFC6" stroke-width="2"/>
+<rect x="41" y="1451" width="398" height="65" rx="12" fill="#1B222D" stroke="none" stroke-width="0"/>
+<text x="240.0" y="1473.1" text-anchor="middle" font-weight="700" font-size="15" fill="#9DAFC6">« entity »   customer-service</text>
+<text x="240.0" y="1502.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">Customer</text>
+<text x="56" y="1542.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− id : Long</text>
+<text x="56" y="1567.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− name : String</text>
+<text x="56" y="1592.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− email : String</text>
+<rect x="530" y="1450" width="400" height="196" rx="12" fill="#181F29" stroke="#9DAFC6" stroke-width="2"/>
+<rect x="531" y="1451" width="398" height="65" rx="12" fill="#1B222D" stroke="none" stroke-width="0"/>
+<text x="730.0" y="1473.1" text-anchor="middle" font-weight="700" font-size="15" fill="#9DAFC6">« entity »   ebank-service</text>
+<text x="730.0" y="1502.48" text-anchor="middle" font-weight="700" font-size="22" fill="#F2F5FA">BankAccount</text>
+<text x="546" y="1542.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− id : String</text>
+<text x="546" y="1567.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− balance : double</text>
+<text x="546" y="1592.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− type : String</text>
+<text x="546" y="1617.78" text-anchor="start" font-weight="400" font-size="17" fill="#B2C0D2">− customerId : long</text>
+<polyline points="530,1548.0 440,1548.0" fill="none" stroke="#9DAFC6" stroke-width="2" stroke-linejoin="round" />
+<path transform="translate(440 1548.0) rotate(180.0)" d="M-13 -6L0 0L-13 6" stroke="#9DAFC6" stroke-width="2" fill="none"/>
+<text x="461.0" y="1532.78" text-anchor="middle" font-weight="700" font-size="17" fill="#9DAFC6">1</text>
+<text x="504.0" y="1532.78" text-anchor="middle" font-weight="700" font-size="17" fill="#9DAFC6">0..*</text>
+<text x="485.0" y="1411.12" text-anchor="middle" font-weight="700" font-size="18" fill="#9DAFC6">Comptes bancaires   /   Résolution de customerId par OpenFeign</text>
+<rect x="40.0" y="1263" width="400" height="112" rx="12" fill="#1B222D" stroke="#9DAFC6" stroke-width="2"/>
+<text x="240.0" y="1311.82" text-anchor="middle" font-weight="700" font-size="23" fill="#F2F5FA">Identité du client</text>
+<text x="240.0" y="1342.78" text-anchor="middle" font-weight="400" font-size="17" fill="#B2C0D2">clientSubject = sub du JWT Keycloak</text>
+<rect x="1020.0" y="1548" width="400" height="126" rx="12" fill="#142534" stroke="#63BAFA" stroke-width="2"/>
+<text x="1220.0" y="1603.82" text-anchor="middle" font-weight="700" font-size="23" fill="#F2F5FA">Événements Kafka</text>
+<text x="1220.0" y="1634.78" text-anchor="middle" font-weight="400" font-size="17" fill="#B2C0D2">credit.created  /  credit.decided</text>
+<rect x="2000.0" y="1548" width="400" height="126" rx="12" fill="#142B26" stroke="#7ADAAA" stroke-width="2"/>
+<text x="2200.0" y="1603.82" text-anchor="middle" font-weight="700" font-size="23" fill="#F2F5FA">Déduplication</text>
+<text x="2200.0" y="1634.78" text-anchor="middle" font-weight="400" font-size="17" fill="#B2C0D2">Une notification par eventId de décision</text>
+<text x="1220.0" y="1707.46" text-anchor="middle" font-weight="400" font-size="19" fill="#B2C0D2">Flèche en pointillés  =  dépendance d’utilisation      •      Trait plein  =  association logique et multiplicités      •      Les bases restent indépendantes.</text>
+</svg>

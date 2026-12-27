@@ -42,6 +42,14 @@ La référence relie les informations d’un même dossier. La clé d’idempote
 
 Les modules [bank-security](bank-security/) et [credit-events](credit-events/) regroupent respectivement les composants de sécurité partagés et les contrats d’événements. Les services crédit, notifications et audit possèdent chacun leur base H2 sur fichier et leur propre volume Docker.
 
+### Découverte des services avec Eureka
+
+La passerelle consulte le registre Eureka pour localiser les services de crédit, de notification et d’audit. Lors de la démonstration, les **sept applications enregistrées** affichaient chacune une instance au statut `UP`.
+
+![Tableau de bord Eureka montrant les sept applications E-Bank au statut UP](docs/captures/01-eureka.png)
+
+[Ouvrir Eureka en local](http://localhost:8761/) · [Agrandir la capture](docs/captures/01-eureka.png)
+
 <a id="installation"></a>
 ## 3. Installation avec Docker Compose
 
@@ -102,8 +110,6 @@ Invoke-RestMethod http://localhost:8058/actuator/health
 Le statut `UP` confirme la disponibilité HTTP du bot. Pour vérifier Telegram, envoyer `/start` dans le chat privé du bot configuré.
 
 ![Relevé des onze conteneurs Docker Compose](docs/captures/19-docker.png)
-
-![Instances Spring enregistrées dans Eureka](docs/captures/01-eureka.png)
 
 Pour arrêter l’application à la fin de la démonstration, exécuter `docker compose down`. Les volumes nommés de Kafka, Keycloak, du crédit, des notifications et de l’audit sont conservés. L’option `-v` les supprimerait.
 

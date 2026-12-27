@@ -70,9 +70,15 @@ Réponse brute à une question libre. Elle contient des erreurs. La liaison exig
 
 ### Association Telegram
 
-Écran Angular avant génération du code à usage unique. La conversation privée Telegram ne figure pas dans le dossier.
+Écran Angular avant génération du code à usage unique.
 
 ![Association Telegram](07-association.png)
+
+### Dépôt de crédit dans Telegram
+
+Après association du compte, le client saisit 15 000 € sur 36 mois. Le bot attend la confirmation explicite avant de renvoyer la référence du dossier.
+
+![Dépôt de crédit dans Telegram](07b-depot-telegram.png)
 
 ### Deux canaux, un même client
 

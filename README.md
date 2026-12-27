@@ -6,14 +6,44 @@ Un client dépose une demande de crédit depuis Angular ou une conversation priv
 
 **Extension retenue — Journal d’audit.** Un consommateur Kafka indépendant conserve les dépôts et les décisions. Le conseiller peut consulter leur historique par référence.
 
-[Installation](#installation) · [Démonstration](#demonstration) · [Architecture](#architecture) · [Sécurité et API](#api) · [Kafka et rejeu](#kafka) · [Tests](#tests) · [32 vues commentées](docs/captures/README.md)
+[Architecture](#architecture) · [Diagramme de classes](#uml) · [Installation](#installation) · [Réalisation](#demonstration) · [Sécurité et API](#api) · [Kafka et rejeu](#kafka) · [Tests](#tests) · [33 vues commentées](docs/captures/README.md)
 
-![Tableau de bord conseiller avec deux demandes du même client, l’une déposée sur Telegram et l’autre sur Angular](docs/captures/11-conseiller.png)
+<a id="architecture"></a>
+## 1. Architecture globale
 
-*État initial de la démonstration. Un même client a déposé 15 000 € via Telegram et 12 500 € via Angular. Les deux dossiers apparaissent dans les mêmes indicateurs.*
+Angular transmet les demandes à la passerelle API après authentification avec Keycloak. Le bot Telegram passe par MCP après confirmation du client. Les deux parcours convergent vers `credit-service`, qui publie les événements de dépôt et de décision sur Kafka.
+
+![Architecture E-Bank avec Angular, Telegram, Keycloak, la passerelle, les services MCP, les bases H2 et Kafka](docs/diagrammes/Architecture-E-Bank.svg)
+
+[Architecture modifiable](docs/diagrammes/Architecture-E-Bank.drawio) · [Diagramme UML modifiable](docs/diagrammes/Classes-E-Bank.drawio) · [Fichier Draw.io à deux onglets](docs/diagrammes/E-Bank.drawio)
+
+<a id="uml"></a>
+## 2. Diagramme de classes UML
+
+![Entités, services, contrôleurs et événements du parcours de crédit](docs/diagrammes/Classes-E-Bank.svg)
+
+La référence relie les informations d’un même dossier. La clé d’idempotence protège le dépôt contre une nouvelle tentative du même client. L’identifiant de l’événement permet à chaque consommateur d’ignorer les doublons.
+
+### Services et responsabilités
+
+| Composant | Port hôte | Responsabilité |
+|---|---:|---|
+| [Frontend Angular](frontend/) | [4200](http://localhost:4200/) | Dépôt, suivi, notifications et espace conseiller |
+| [Keycloak](infra/keycloak/ebank-realm.json) | [8080](http://localhost:8080/admin/) | Connexion OpenID Connect, rôles et émission des JWT |
+| [Gateway](gateway-service/) | [9999](http://localhost:9999/) | Routage des requêtes Angular vers les services découverts par Eureka |
+| [Discovery Service](discovery-service/) | [8761](http://localhost:8761/) | Registre Eureka |
+| [Customer Service](customer-service/) | 8056 | Clients et outils MCP |
+| [E-Bank Service](ebank-service/) | 8057 | Comptes et consultation des clients via OpenFeign |
+| [E-Bank Bot](ebank-bot/) | [8058](http://localhost:8058/swagger-ui/index.html) | Chat HTTP, bot Telegram et client MCP |
+| [Credit Service](credit-service/) | 8059 | Validation commune, liaison, dépôt, décision et tableau de bord |
+| [Notification Service](notification-service/) | 8060 | Notifications persistantes des décisions |
+| [Audit Service](audit-service/) | 8061 | Historique indépendant consultable par référence |
+| [Apache Kafka](compose.yaml) | 9092 | Transport des événements de crédit |
+
+Les modules [bank-security](bank-security/) et [credit-events](credit-events/) regroupent respectivement les composants de sécurité partagés et les contrats d’événements. Les services crédit, notifications et audit possèdent chacun leur base H2 sur fichier et leur propre volume Docker.
 
 <a id="installation"></a>
-## 1. Installation avec Docker Compose
+## 3. Installation avec Docker Compose
 
 ### Prérequis
 
@@ -80,7 +110,7 @@ Pour arrêter l’application à la fin de la démonstration, exécuter `docker 
 </details>
 
 <a id="demonstration"></a>
-## 2. Démonstration de bout en bout
+## 4. Réalisation et démonstration
 
 Le scénario suivant permet de reproduire le parcours demandé sur une base neuve ou déjà remplie. **Noter les deux références** pour suivre les bons dossiers. Les captures proviennent d’une base de démonstration existante. Un second essai Angular de 8 400 € sur 24 mois illustre les étapes avant et après décision.
 
@@ -122,13 +152,21 @@ Le code à usage unique est valable **10 minutes**. Le service conserve son empr
 
 Le brouillon reste en mémoire pendant **15 minutes** ou jusqu’au redémarrage du bot. Seuls `CONFIRMER` et `/confirm` déclenchent le dépôt après récapitulatif. En cas de réponse incertaine, vérifier Angular avant de réessayer dans le même dialogue. La clé d’idempotence reste identique pour cette tentative. Quitter le dialogue après l’envoi ne supprime pas une demande déjà enregistrée.
 
+![Conversation Telegram de la confirmation d’association à la référence du crédit de 15 000 €](docs/captures/07b-depot-telegram.png)
+
+*Après association du compte, le client saisit 15 000 € sur 36 mois. Le bot attend la confirmation explicite avant de renvoyer la référence du dossier.*
+
 Actualiser **Mes demandes**. Vérifier que A et B ont des références différentes et appartiennent au même compte. Les commandes de liaison et de dépôt appellent les outils MCP directement. Le modèle de langage ne décide ni de l’identité du client ni de la confirmation.
 
 ![Détail côté client de la demande Telegram de 15 000 € sur 36 mois](docs/captures/10-detail-telegram.png)
 
-*Cette capture montre le dossier Telegram dans Angular après sa décision. La conversation Telegram privée ne figure pas dans les captures du dépôt.*
+*La référence affichée dans Angular correspond à celle renvoyée par le bot. Le [journal d’audit](docs/captures/14-audit.png) retrace le dépôt et la décision du conseiller.*
 
 ### D. Traiter la demande Telegram comme conseiller
+
+![Tableau de bord conseiller avec deux demandes du même client, l’une déposée sur Telegram et l’autre sur Angular](docs/captures/11-conseiller.png)
+
+*État initial de la démonstration. Un même client a déposé 15 000 € via Telegram et 12 500 € via Angular. Les deux dossiers apparaissent dans les mêmes indicateurs.*
 
 1. Ouvrir la seconde session avec `advisor-demo`. Filtrer sur la **période de dépôt** couvrant A et B, puis vérifier les deux canaux.
 2. Noter les compteurs et rechercher la référence B. Pour démontrer la reprise Kafka, [arrêter le consommateur de notifications](#reprise) **avant** de décider.
@@ -151,42 +189,8 @@ Depuis la ligne du dossier B, cliquer sur **Historique**. Comparer la référenc
 
 *Sur le dossier Telegram illustré, le dépôt a eu lieu à 00 h 11 min 45 s et la décision à 00 h 12 min 46 s, soit 61 secondes plus tard.*
 
-<a id="architecture"></a>
-## 3. Architecture et conception
-
-![Architecture E-Bank avec Angular, Telegram, Keycloak, la passerelle, les services MCP, les bases H2 et Kafka](docs/diagrammes/Architecture-E-Bank.svg)
-
-[Architecture modifiable](docs/diagrammes/Architecture-E-Bank.drawio) · [Diagramme UML modifiable](docs/diagrammes/Classes-E-Bank.drawio) · [Fichier Draw.io à deux onglets](docs/diagrammes/E-Bank.drawio)
-
-### Services et responsabilités
-
-| Composant | Port hôte | Responsabilité |
-|---|---:|---|
-| [Frontend Angular](frontend/) | [4200](http://localhost:4200/) | Dépôt, suivi, notifications et espace conseiller |
-| [Keycloak](infra/keycloak/ebank-realm.json) | [8080](http://localhost:8080/admin/) | Connexion OpenID Connect, rôles et émission des JWT |
-| [Gateway](gateway-service/) | [9999](http://localhost:9999/) | Routage des requêtes Angular vers les services découverts par Eureka |
-| [Discovery Service](discovery-service/) | [8761](http://localhost:8761/) | Registre Eureka |
-| [Customer Service](customer-service/) | 8056 | Clients et outils MCP |
-| [E-Bank Service](ebank-service/) | 8057 | Comptes et consultation des clients via OpenFeign |
-| [E-Bank Bot](ebank-bot/) | [8058](http://localhost:8058/swagger-ui/index.html) | Chat HTTP, bot Telegram et client MCP |
-| [Credit Service](credit-service/) | 8059 | Validation commune, liaison, dépôt, décision et tableau de bord |
-| [Notification Service](notification-service/) | 8060 | Notifications persistantes des décisions |
-| [Audit Service](audit-service/) | 8061 | Historique indépendant consultable par référence |
-| [Apache Kafka](compose.yaml) | 9092 | Transport des événements de crédit |
-
-Les modules [bank-security](bank-security/) et [credit-events](credit-events/) regroupent respectivement les composants de sécurité partagés et les contrats d’événements. Les services crédit, notifications et audit possèdent chacun leur base H2 sur fichier et leur propre volume Docker.
-
-<details>
-<summary>Diagramme de classes UML</summary>
-
-![Entités, services, contrôleurs et événements du parcours de crédit](docs/diagrammes/Classes-E-Bank.svg)
-
-La référence relie les informations d’un même dossier. La clé d’idempotence protège le dépôt contre une nouvelle tentative du même client. L’identifiant de l’événement permet à chaque consommateur d’ignorer les doublons.
-
-</details>
-
 <a id="api"></a>
-## 4. Sécurité et API
+## 5. Sécurité et API
 
 Angular utilise le client public `ebank-angular` du realm `ebank` avec **Authorization Code et PKCE S256**. Le navigateur joint le jeton d’accès aux appels de la passerelle. Les API de crédit, de notification et d’audit valident les JWT avec Spring Security et contrôlent les rôles côté serveur. L’identité du client provient du champ `sub` du jeton ou de la liaison Telegram vérifiée.
 
@@ -254,7 +258,7 @@ Le realm fourni contient un seul client. Pour le test d’isolation, créer dans
 [La capture du refus dans Angular](docs/captures/30-acces-refuse.png) montre le contrôle de navigation. Vérifier séparément les codes HTTP dans Postman pour démontrer les droits côté serveur.
 
 <a id="kafka"></a>
-## 5. Kafka, notifications et rejeu
+## 6. Kafka, notifications et rejeu
 
 Le [fichier Compose](compose.yaml) définit un broker Kafka en mode KRaft avec une partition et une réplique par topic pour la démonstration locale. Le service de crédit enregistre le dossier et une entrée d’**outbox** dans la même transaction. Après validation en base, le publieur envoie le message avec la référence comme clé Kafka. Il marque ensuite l’entrée comme livrée.
 
@@ -323,7 +327,7 @@ $ligne | docker compose exec -T kafka /opt/kafka/bin/kafka-console-producer.sh -
 Contrôler à nouveau les groupes. L’offset du topic de décision avance, mais le nombre de notifications pour B doit rester égal à **1**. Le journal doit toujours contenir **un dépôt et une seule décision**.
 
 <a id="tests"></a>
-## 6. Tests et vérifications
+## 7. Tests et vérifications
 
 Les tests Java utilisent le wrapper Maven du dépôt avec **JDK 21**. Vérifier `JAVA_HOME` avec `.\mvnw.cmd -version`. Pour les tests Angular, utiliser Node.js 22.14 et npm, ou une version compatible avec le [projet frontend](frontend/package.json).
 
@@ -398,7 +402,7 @@ npm start
 
 </details>
 
-## 7. Livrables du projet
+## 8. Livrables du projet
 
 | Ressource | Contenu |
 |---|---|
@@ -406,5 +410,5 @@ npm start
 | [Configuration Keycloak](infra/keycloak/ebank-realm.json) | Realm, clients OpenID Connect, rôles et utilisateurs de démonstration |
 | [Collection Postman](postman-collection.json) | Requêtes HTTP à exécuter avec les jetons de chaque rôle |
 | [Figures commentées](docs/README.md) et [Draw.io](docs/diagrammes/E-Bank.drawio) | Architecture globale et diagramme de classes UML |
-| [32 vues commentées](docs/captures/README.md) | Captures des interfaces et relevés Docker et Kafka mis en forme |
+| [33 vues commentées](docs/captures/README.md) | Captures des interfaces et relevés Docker et Kafka mis en forme |
 | [Galerie HTML](docs/captures/index.html) et [archive ZIP](docs/E-Bank-demonstration.zip) | Extraire le ZIP et ouvrir `index.html` pour présenter les vues hors ligne |
